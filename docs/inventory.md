@@ -249,7 +249,7 @@ Bucket identifiers, object storage namespaces, state object keys, and access con
 
 ## 8. Network Inventory
 
-### 8.1. Planned Network Resources
+### 8.1. Network Resource Allocation
 
 The following allocations represent the intended initial network architecture.
 
