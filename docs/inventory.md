@@ -10,7 +10,13 @@ Architectural principles, design decisions, and constraints are documented in [A
 
 The inventory reflects the current known state of the platform. Planned resources must not be interpreted as provisioned or operational resources.
 
-The infrastructure provisioning foundation has been established and technically validated. Workload infrastructure and application services have not yet been provisioned.
+The infrastructure provisioning foundation has been established and technically validated.
+
+The initial workload network infrastructure has been provisioned and validated. Network topology, routing, resource associations, cloud-level security configuration, remote state persistence, and Terraform convergence have been verified.
+
+Compute, workload block storage, host configuration, private host connectivity, and application services have not yet been provisioned.
+
+Live network connectivity and host-level security validation remain pending.
 
 This inventory provides a public-safe overview of the platform. Detailed operational configuration and sensitive resource information remain within their respective implementation and protected configuration boundaries.
 
@@ -36,7 +42,7 @@ Resource existence and operational status must be verified before updating the i
 |---|---|
 | Project | SangkuriangLabs |
 | Environment | Personal production homelab |
-| Infrastructure state | Provisioning foundation established; workload infrastructure pending |
+| Infrastructure state | Provisioning foundation established; network infrastructure provisioned and configuration validated |
 | Cloud provider | Oracle Cloud Infrastructure |
 | Account type | Pay As You Go |
 | Home region | Batam, Indonesia |
@@ -49,7 +55,9 @@ Resource existence and operational status must be verified before updating the i
 
 The provisioning foundation is operational.
 
-Network, compute, workload storage, host configuration, and application deployment remain pending.
+The initial OCI network infrastructure has been provisioned and configuration validated.
+
+Compute, workload storage, host configuration, private host connectivity, and application deployment remain pending.
 
 ## 4. External Resources
 
@@ -107,7 +115,13 @@ All repositories use English for engineering artifacts.
 
 The infrastructure repository contains the validated Terraform provisioning foundation.
 
-Workload resource definitions and provisioning have not yet been implemented.
+The initial network resource definitions have been implemented and validated in the local infrastructure working tree.
+
+The corresponding cloud resources have been successfully provisioned through Terraform.
+
+Publication of the validated network definitions to the private infrastructure repository remains pending.
+
+Compute and workload block storage definitions have not yet been implemented.
 
 Repository existence does not imply that host automation or workload definitions have been implemented.
 
@@ -130,9 +144,13 @@ Exact dependency versions, installation procedures, and operational commands are
 
 The provisioning foundation uses a single root module, a single production environment, and the default Terraform workspace.
 
-Provider authentication, dependency reproducibility, configuration validation, and the initial empty execution plan have been successfully verified.
+Provider authentication, dependency reproducibility, configuration validation, saved execution plan generation, reviewed plan execution, remote state persistence, and post-apply convergence have been successfully verified.
 
-No workload cloud resources are currently managed by Terraform.
+Terraform currently manages ten workload network resources.
+
+The latest refreshed Terraform plan reported no pending infrastructure changes.
+
+Validated infrastructure definitions and supporting documentation must be reconciled with version control following provisioning.
 
 ## 6. Compute Inventory
 
@@ -205,6 +223,9 @@ Detailed volume identifiers, filesystem UUIDs, and attachment configuration will
 | Object versioning | Enabled |
 | State locking | Verified |
 | Workspace | Default |
+| Production state | Established |
+| Managed resources | 10 |
+| Latest convergence validation | No changes |
 | Backend status | Operational |
 | Independent state backup | Deferred |
 
@@ -214,9 +235,11 @@ Backend initialization, object access, remote state persistence, concurrent lock
 
 The production Terraform configuration is initialized against the remote backend.
 
-Remote state persistence was verified using a temporary bootstrap configuration. The production state object may not exist until the first workload apply.
+The production state object was established through successful network provisioning and contains ten Terraform-managed network resources.
 
-No workload resources have been applied.
+Remote state persistence, private bucket visibility, object versioning, and state lock release were verified following provisioning.
+
+No compute instances, workload block volumes, or public IP resources are currently managed by the production state.
 
 The state bucket is not part of the planned 200 GB workload block storage allocation.
 
@@ -230,31 +253,53 @@ Bucket identifiers, object storage namespaces, state object keys, and access con
 
 ### 8.1. Planned Network Resources
 
-| Resource | Quantity | Purpose | Status |
+The following allocations represent the intended initial network architecture.
+
+| Resource | Target Quantity | Purpose | Status |
 |---|---:|---|---|
-| Virtual Cloud Network | 1 | Infrastructure private network | Planned |
-| Regional subnet | 1 | Shared compute placement | Planned |
-| Internet Gateway | 1 | Internet connectivity | Planned |
-| Route table | 1 | Network routing | Planned |
-| Network Security Groups | TBD | Role-based network access control | Planned |
-| Public IP addresses | TBD | Approved ingress and outbound connectivity | Planned |
+| Virtual Cloud Network | 1 | Infrastructure private network | Provisioned |
+| Regional subnet | 1 | Shared compute placement | Provisioned |
+| Internet Gateway | 1 | Internet connectivity | Provisioned |
+| Custom route table | 1 | Network routing | Provisioned |
+| Custom security list | 1 | Shared subnet security baseline | Provisioned |
+| Network Security Groups | 3 | Role-based network access control | Provisioned |
+| Reserved public IPv4 address | 1 | Application node public ingress and outbound connectivity | Planned |
+| Ephemeral public IPv4 addresses | 2 | Data and observability node outbound connectivity | Planned |
 | Tailscale tailnet | 1 | Private remote connectivity | Planned |
 
-Network resource names, CIDR ranges, public IP requirements, and security rules will be finalized during infrastructure implementation.
+The initial network design, resource naming, address allocation strategy, routing configuration, and cloud-level security baseline have been finalized.
 
-Detailed network configuration will be maintained in the appropriate implementation repositories.
+The network uses one VCN and one public-capable regional subnet.
+
+Static private address allocations have been defined for the three planned compute nodes.
+
+Public IPv4 allocation remains subject to final cost and eligibility verification before compute provisioning.
+
+Dedicated NAT gateways, load balancers, and VPN servers are not part of the initial design.
+
+IPv6 implementation is deferred.
+
+Detailed network configuration remains within the private infrastructure implementation boundary.
 
 ### 8.2. Host Connectivity Inventory
 
-| Hostname | OCI Private Connectivity | Public Ingress Role | Tailscale Connectivity |
-|---|---|---|---|
-| `ciremai` | Planned | Planned | Planned |
-| `malabar` | Planned | Not intended | Planned |
-| `puntang` | Planned | Not intended | Planned |
+| Hostname | OCI Private Connectivity | Public IPv4 Strategy | Public Ingress Role | Tailscale Connectivity |
+|---|---|---|---|---|
+| `ciremai` | Planned | Reserved | Planned | Planned |
+| `malabar` | Planned | Ephemeral | Not intended | Planned |
+| `puntang` | Planned | Ephemeral | Not intended | Planned |
 
-No workload host addresses have been assigned.
+Private address allocations have been defined but have not yet been assigned to workload hosts.
 
-Public IP requirements for outbound connectivity remain subject to network design and implementation decisions.
+No workload public IP addresses have been allocated.
+
+The public IPv4 strategy remains conditional on final cost and eligibility verification.
+
+Public IP assignment does not independently authorize inbound service access.
+
+No workload VNICs have been attached to the subnet or Network Security Groups.
+
+Private host connectivity has not yet been established.
 
 Assigned infrastructure addresses, private hostnames, and management endpoints are excluded from this public inventory.
 
@@ -270,15 +315,77 @@ Assigned infrastructure addresses, private hostnames, and management endpoints a
 | Database connectivity | OCI private network | Approved clients |
 | Telemetry ingestion | OCI private network | Puntang |
 
+The initial cloud-level security configuration has been provisioned and validated.
+
+| Security Component | Configured Baseline | Status |
+|---|---|---|
+| Custom security list | Stateful outbound connectivity and essential ICMP traffic | Provisioned |
+| Application NSG | Public HTTP and HTTPS ingress | Provisioned |
+| Data NSG | No dedicated service rules | Provisioned |
+| Observability NSG | No dedicated service rules | Provisioned |
+
+Security list and Network Security Group allow rules are additive. The shared subnet security baseline applies in addition to role-specific Network Security Group rules.
+
+The initial security baseline contains three inline security list rules and two standalone Network Security Group rules.
+
+All five configured security rules are stateful.
+
+Additional service-specific access rules will be introduced only when required by approved workloads.
+
 Permanent public SSH access is prohibited.
+
+Temporary public SSH access may be introduced for initial host bootstrap, restricted to the operator's approved source address.
+
+Temporary bootstrap access must be removed after private administrative connectivity has been established and verified.
+
+No temporary or permanent public SSH rules are currently configured.
 
 Management interfaces and internal service endpoints must remain private.
 
+Configured access policies do not imply operational service endpoints or verified packet-level connectivity.
+
+Live connectivity and host-level security validation remain pending.
+
 ### 8.4. Actual Network Resources
 
-No workload OCI network resources or host-level private connectivity have been provisioned for the platform.
+The initial OCI network infrastructure has been successfully provisioned through Terraform.
 
-Network resource allocations and connectivity status will be recorded after provisioning and verification.
+| Terraform-Managed Resource | Actual Quantity | Status |
+|---|---:|---|
+| Virtual Cloud Network | 1 | Provisioned |
+| Regional subnet | 1 | Provisioned |
+| Internet Gateway | 1 | Provisioned |
+| Custom route table | 1 | Provisioned |
+| Custom security list | 1 | Provisioned |
+| Network Security Groups | 3 | Provisioned |
+| Standalone NSG rules | 2 | Provisioned |
+| **Total** | **10** | |
+
+The three inline security list rules are part of the managed security list and are not counted as independent Terraform resources.
+
+OCI also creates default network resources when the VCN is provisioned.
+
+| OCI-Generated Resource | Actual Quantity | Usage |
+|---|---:|---|
+| Default route table | 1 | Not associated with the workload subnet |
+| Default security list | 1 | Not associated with the workload subnet |
+| Default DHCP options | 1 | Associated with the workload subnet |
+
+These OCI-generated default resources are not included in the ten Terraform-managed resource declarations.
+
+The workload subnet uses the custom route table, custom baseline security list, and VCN default DHCP options.
+
+The Internet Gateway is enabled, and the custom route table contains the approved default route.
+
+Network topology, resource associations, and cloud-level security configuration have been validated against the accepted design.
+
+All three Network Security Groups currently have no VNIC members.
+
+The production Terraform state contains all ten expected managed resources, and the latest refreshed execution plan reported no changes.
+
+No workload public IP addresses, additional gateways, load balancers, compute instances, or workload block volumes have been provisioned.
+
+The network infrastructure is classified as Provisioned rather than Operational because live connectivity and host-level security enforcement have not yet been validated.
 
 ## 9. Host Software Inventory
 
@@ -409,7 +516,8 @@ Detailed backup repository locations, access configuration, and recovery credent
 | Asset | Intended Recovery Mechanism | Status |
 |---|---|---|
 | Infrastructure provisioning foundation | Git and Terraform | Operational |
-| Workload infrastructure definitions | Git and Terraform | Planned |
+| Network infrastructure definitions | Git and Terraform | Planned |
+| Remaining workload infrastructure definitions | Git and Terraform | Planned |
 | Terraform state versioning | Native Object Storage versioning | Operational |
 | Independent Terraform state backup | Protected encrypted backup | Deferred |
 | Host configuration | Git and Ansible | Planned |
@@ -422,9 +530,17 @@ Detailed backup repository locations, access configuration, and recovery credent
 
 The Terraform provisioning foundation is maintained in version control.
 
+Network infrastructure definitions have been implemented and validated locally. Their publication to the private implementation repository remains pending.
+
+The recovery status of network infrastructure definitions represents version-controlled recovery coverage rather than the existence of the provisioned network resources.
+
 Remote state object versioning is operational and provides recovery options for accidental state overwrites and deletions.
 
+The production remote state contains the provisioned network infrastructure.
+
 No independent Terraform state backup has been established.
+
+Version-controlled infrastructure definitions and remote state versioning do not replace an independent encrypted state backup.
 
 No operational application backup destination, scheduled backup jobs, or end-to-end restore procedures have been established.
 
@@ -454,12 +570,27 @@ Bootstrap resources are operational and managed independently of the workload Te
 | Boot volumes | 3 | 0 |
 | Dedicated block volumes | 1 | 0 |
 | Total block storage | 200 GB | 0 GB |
-| Virtual Cloud Networks | 1 | 0 |
-| Regional subnets | 1 | 0 |
+| Virtual Cloud Networks | 1 | 1 |
+| Regional subnets | 1 | 1 |
+| Internet Gateways | 1 | 1 |
+| Custom route tables | 1 | 1 |
+| Custom security lists | 1 | 1 |
+| Network Security Groups | 3 | 3 |
+| Standalone baseline NSG rules | 2 | 2 |
+| Reserved public IPv4 addresses | 1 | 0 |
+| Ephemeral public IPv4 addresses | 2 | 0 |
 | Container service instances | 10 | 0 |
 | Operational backup destinations | 1 | 0 |
 
 The planned allocation represents the intended architecture, not guaranteed cloud capacity or free-tier entitlement.
+
+The initial network infrastructure consists of ten Terraform-managed resources.
+
+OCI-generated default network resources are recorded separately in Section 8.4 and are excluded from the managed resource count.
+
+Public IPv4 allocations remain conditional on final cost and eligibility verification.
+
+The standalone NSG rule allocation represents the initial security baseline rather than a permanent limit on future workload-specific rules.
 
 Actual allocation will be updated following successful provisioning and verification.
 
@@ -473,15 +604,22 @@ Remote state Object Storage consumption is separate from workload block storage 
 | OCI account type | Pay As You Go |
 | Billing budget | Operational |
 | Initial billing review | Completed |
+| Post-network provisioning billing review | Completed |
 | Unexpected charges at latest review | None reported |
-| Workload resource consumption | Not yet provisioned |
+| Workload network infrastructure | Provisioned |
+| Compute and block storage consumption | Not yet provisioned |
+| Public IPv4 consumption | None allocated |
 | Remote state consumption | Subject to ongoing monitoring |
 
-No unexpected charges were identified during the latest reported foundation validation.
+No unexpected charges were reported during the latest network infrastructure validation.
 
-Future infrastructure costs remain subject to actual resource consumption, service eligibility, and applicable pricing.
+Actual infrastructure costs remain subject to reporting delays, resource consumption, service eligibility, and applicable pricing.
+
+The zero recurring cost target does not represent a guaranteed billing outcome.
 
 Budget notifications do not impose a guaranteed spending limit.
+
+Public IPv4 pricing, compute resource eligibility, and available capacity must be reviewed before compute provisioning.
 
 Cost and resource eligibility must be reviewed before provisioning and throughout the infrastructure lifecycle.
 
@@ -531,7 +669,8 @@ The public inventory must exclude:
 - Cloud tenancy identifiers and resource identifiers.
 - Provisioning identity names and sensitive access configuration.
 - Object storage namespaces, bucket identifiers, and state object locations.
-- Assigned private network addresses and private management endpoints.
+- Detailed network address ranges, assigned private network addresses, and private management endpoints.
+- Detailed cloud resource names, security rule definitions, and operator access addresses.
 - Terraform state, saved execution plans, and protected local configuration.
 - Sensitive backup repository locations and recovery credentials.
 

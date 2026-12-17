@@ -14,7 +14,11 @@ This document describes the target architecture, design principles, architectura
 
 The infrastructure provisioning foundation has been established and technically validated, including cloud authentication, scoped provisioning permissions, remote Terraform state, and repository configuration.
 
-Workload network, compute, block storage, host configuration, and application services have not yet been provisioned.
+The initial workload network infrastructure has been provisioned and validated. Network topology, routing, resource associations, cloud-level security configuration, remote state persistence, and Terraform convergence have been verified.
+
+Compute, workload block storage, host configuration, private host connectivity, and application services have not yet been provisioned.
+
+Live network connectivity and host-level security enforcement remain subject to validation during compute and host provisioning.
 
 The architecture represents the desired state. Current resource availability and implementation status are maintained in the [Infrastructure Inventory](inventory.md).
 
@@ -74,7 +78,7 @@ Shared services and application dependencies should be introduced when justified
 |---|---|
 | Operator | Single operator |
 | Environment | Personal production homelab |
-| Infrastructure status | Provisioning foundation established; workload infrastructure pending |
+| Infrastructure status | Provisioning foundation established; network infrastructure provisioned and configuration validated |
 | Cloud provider | Oracle Cloud Infrastructure |
 | Account type | Pay As You Go |
 | Region | Batam, Indonesia |
@@ -87,6 +91,8 @@ Shared services and application dependencies should be introduced when justified
 | Engineering language | English |
 
 The infrastructure is designed around the intended allocation of eligible OCI free resources.
+
+Compute, memory, and block storage allocations represent target capacity rather than currently provisioned resources.
 
 Resource availability, service limits, free-tier eligibility, and actual billing implications must be verified before provisioning.
 
@@ -181,7 +187,9 @@ flowchart TD
     Puntang -.-> Backup
 ```
 
-The topology represents logical relationships rather than physical packet flows or finalized network configuration.
+The topology represents intended logical relationships rather than physical packet flows or detailed network configuration.
+
+The OCI network foundation has been provisioned. The compute nodes, private host connectivity, public application ingress, platform services, and backup destination shown in the topology remain planned or deferred.
 
 ## 6. Compute Architecture
 
@@ -238,15 +246,26 @@ The platform uses a hybrid networking model combining OCI native networking, Tai
 | Regional subnet | Shared network placement |
 | Internet Gateway | Internet connectivity |
 | Route table | Network routing |
-| Network Security Groups | Cloud-level access control |
+| Security list | Shared subnet-level security baseline |
+| Network Security Groups | Role-based cloud-level access control |
 | Tailscale | Private remote connectivity |
 | Cloudflare | Public DNS management |
 | Caddy | Reverse proxy and TLS termination |
 | UFW | Host-level access control |
 
-The initial topology uses one VCN and one regional subnet.
+The initial topology uses one VCN and one public-capable regional subnet.
 
-Network Security Groups provide role-based access isolation.
+Internet connectivity is provided through an Internet Gateway and a custom route table.
+
+The workload subnet uses a custom baseline security list rather than the VCN default security list.
+
+The VCN default DHCP options are retained.
+
+Three Network Security Groups define separate access policies for application, data, and observability responsibilities.
+
+The initial OCI network foundation has been provisioned through Terraform.
+
+Network topology, routing, subnet associations, and security configuration have been validated against the accepted design.
 
 Dedicated NAT gateways, load balancers, and VPN servers are not part of the initial design.
 
@@ -267,6 +286,18 @@ OCI native networking is preferred for inter-server workload communication.
 
 Tailscale provides private administrative and application access without requiring a self-managed VPN server.
 
+The shared subnet security baseline permits stateful outbound connectivity and essential ICMP traffic.
+
+Network Security Groups provide role-specific access policies in addition to the shared subnet security baseline.
+
+The initial application access policy permits public HTTP and HTTPS ingress. Data and observability access policies do not contain dedicated service rules until their respective workload requirements are established.
+
+Cloud-level access rules must be evaluated together with subnet security rules and host-level access controls.
+
+Additional inter-server service access must be introduced explicitly according to approved workload requirements.
+
+Live connectivity and traffic enforcement must be verified after compute instances and host-level security controls are established.
+
 ### 7.3. Public Ingress
 
 Ciremai acts as the public ingress node through Caddy.
@@ -277,7 +308,23 @@ Database services, observability interfaces, container management interfaces, an
 
 Permanent public SSH access is prohibited.
 
-A secure bootstrap mechanism must be established before private administrative access becomes available.
+Initial host bootstrap may use temporary public SSH access restricted to the operator's approved source address.
+
+Temporary bootstrap access must be removed after private administrative connectivity has been established and verified.
+
+A public-capable subnet or public IP assignment does not independently authorize inbound service access.
+
+Public IPv4 allocation is planned for outbound connectivity and approved public ingress, subject to final cost and eligibility verification before compute provisioning.
+
+The intended allocation uses a reserved public IPv4 address for the application node and ephemeral public IPv4 addresses for the data and observability nodes.
+
+Static private address allocations have been defined for the three planned compute nodes.
+
+Detailed address allocations, CIDR ranges, resource names, and security rules are maintained within the private infrastructure implementation.
+
+No workload public IP addresses have been allocated, and no public application endpoints are operational.
+
+IPv6 implementation is deferred.
 
 ### 7.4. Domain Management
 
@@ -429,11 +476,12 @@ The public documentation boundary excludes:
 - Authentication credentials, private keys, and access tokens.
 - Cloud tenancy and resource identifiers.
 - Object storage namespaces and operational state locations.
-- Assigned private network addresses and private management endpoints.
+- Detailed network address ranges, assigned private network addresses, and private management endpoints.
+- Detailed cloud resource names, security rule definitions, and operator access addresses.
 - Terraform state, execution plans, and protected local configuration.
 - Backup access information and recovery credentials.
 
-Architectural descriptions, logical topology, technology choices, and aggregate resource allocations may be documented publicly when they do not disclose sensitive operational details.
+Architectural descriptions, logical topology, technology choices, high-level access policies, and aggregate resource allocations may be documented publicly when they do not disclose sensitive operational details.
 
 Public documentation changes must be reviewed for unintended information exposure before publication.
 
@@ -610,7 +658,11 @@ An independent recovery path must exist for Arcane itself.
 
 ### 12.5. Terraform State Recovery
 
-Terraform is configured to store its state in a private, versioned remote backend.
+Terraform stores its production state in a private, versioned remote backend.
+
+The production state has been established through successful network provisioning and contains the managed network infrastructure.
+
+Remote state persistence, object versioning, and native state locking have been validated.
 
 Object versioning provides a recovery mechanism for accidental state overwrites and deletions.
 
@@ -670,6 +722,12 @@ Budget notifications are informational safeguards and must not be treated as gua
 
 Remote state storage consumption, historical object versions, and associated API usage must also be monitored.
 
+The initial network provisioning and subsequent billing review have been completed without unexpected charges being reported.
+
+Actual billing remains subject to reporting delays, resource consumption, service eligibility, and applicable pricing.
+
+Public IPv4 allocation and compute resource eligibility must be reviewed before compute provisioning.
+
 ### 13.5. Infrastructure Provisioning
 
 Infrastructure provisioning uses Terraform from the operator's local workstation.
@@ -689,15 +747,27 @@ The provisioning architecture uses a single root module, a single production env
 | State encryption | Oracle-managed encryption |
 | State versioning | Enabled |
 | State locking | Native backend locking |
-| Deployment approval | Manual execution plan review |
+| Deployment approval | Manual execution plan review and explicit operator authorization |
 
 Terraform and provider versions are explicitly pinned.
 
 Provider selections and checksums are recorded in the version-controlled Terraform dependency lock file.
 
+Routine dependency initialization must preserve the committed dependency selections.
+
 Detailed version requirements and operational commands are maintained in the infrastructure repository.
 
 Authentication credentials, tenancy-specific local configuration, Terraform state, and saved execution plans must remain outside version control.
+
+The infrastructure provisioning workflow separates configuration validation, execution plan generation, manual plan review, explicit approval, execution, and post-apply verification.
+
+Approved saved execution plans must be protected and must not be reused after relevant configuration, state, input, or infrastructure conditions change.
+
+Successful provisioning must be followed by actual resource inspection and a refreshed Terraform plan to verify convergence with the desired configuration.
+
+Validated infrastructure changes must be reconciled with their implementation repository and supporting documentation.
+
+The initial network provisioning has successfully validated this workflow, including saved plan execution, production remote state persistence, state lock release, and a subsequent zero-change Terraform plan.
 
 The remote state backend operates independently of the workload infrastructure.
 
@@ -769,6 +839,8 @@ Defined decisions represent established design directions whose implementation d
 
 Decision 001 was revised from an entirely private repository model to a public hub with private implementation repositories.
 
+Decision 004 establishes the hybrid networking architecture described in Section 7. Its initial OCI network foundation has been implemented and configuration validated, while host connectivity, public IP allocation, and service-specific access remain subject to subsequent provisioning and validation.
+
 Decision 009 establishes the infrastructure provisioning architecture described in Section 13, including local execution, a dedicated provisioning identity, native remote state, and independent bootstrap management.
 
 Changes to these decisions should be documented with their rationale and operational implications.
@@ -780,8 +852,8 @@ The following details are intentionally deferred until their respective implemen
 | Area | Deferred Details |
 |---|---|
 | OCI resources | Final resource eligibility, image selection, and compute capacity at provisioning time |
-| Terraform | Workload resource naming, resource definitions, and future automation requirements |
-| Networking | CIDR ranges, IP allocation, routing, NSG rules, and public IP strategy |
+| Terraform | Remaining compute and storage resource definitions and future automation requirements |
+| Networking | Private IP assignment, public IPv4 allocation and cost verification, NSG membership, workload-specific security rules, live connectivity validation, and IPv6 implementation |
 | DNS | Service records, private namespaces, and internal TLS |
 | Bootstrap | Initial host SSH access and private connectivity establishment |
 | Host configuration | Administrative usernames, package versions, and detailed hardening rules |
@@ -793,6 +865,10 @@ The following details are intentionally deferred until their respective implemen
 | Backup | S3-compatible provider, retention, capacity, schedules, and restore procedures |
 | Terraform state recovery | Independent encrypted backup destination, retention, and restore validation |
 | Cost controls | Ongoing billing review, resource consumption verification, and remote state storage usage |
+
+The initial network resource naming, address allocation design, subnet strategy, routing configuration, and cloud-level security baseline have been finalized.
+
+Their implementation details remain within the private infrastructure configuration.
 
 Deferred details must be resolved before implementing the capabilities that depend on them.
 
