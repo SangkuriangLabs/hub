@@ -113,13 +113,11 @@ All repositories use English for engineering artifacts.
 | [`operations`](https://github.com/SangkuriangLabs/operations) | Docker Compose workload definitions | `main` | Private | Provisioned |
 | [`hub`](https://github.com/SangkuriangLabs/hub) | Project documentation and public infrastructure inventory | `main` | Public | Operational |
 
-The infrastructure repository contains the validated Terraform provisioning foundation.
+The infrastructure repository contains the validated Terraform provisioning foundation and the initial network resource definitions.
 
-The initial network resource definitions have been implemented and validated in the local infrastructure working tree.
+The initial network infrastructure has been successfully provisioned through Terraform and validated against the accepted architecture.
 
-The corresponding cloud resources have been successfully provisioned through Terraform.
-
-Publication of the validated network definitions to the private infrastructure repository remains pending.
+The validated network definitions are maintained in the private infrastructure repository.
 
 Compute and workload block storage definitions have not yet been implemented.
 
@@ -516,7 +514,7 @@ Detailed backup repository locations, access configuration, and recovery credent
 | Asset | Intended Recovery Mechanism | Status |
 |---|---|---|
 | Infrastructure provisioning foundation | Git and Terraform | Operational |
-| Network infrastructure definitions | Git and Terraform | Planned |
+| Network infrastructure definitions | Git and Terraform | Operational |
 | Remaining workload infrastructure definitions | Git and Terraform | Planned |
 | Terraform state versioning | Native Object Storage versioning | Operational |
 | Independent Terraform state backup | Protected encrypted backup | Deferred |
@@ -528,11 +526,9 @@ Detailed backup repository locations, access configuration, and recovery credent
 | Runtime secrets | Encrypted independent backup | Deferred |
 | Recovery credentials | Independent secure storage | Deferred |
 
-The Terraform provisioning foundation is maintained in version control.
+The Terraform provisioning foundation and validated network infrastructure definitions are maintained in version control.
 
-Network infrastructure definitions have been implemented and validated locally. Their publication to the private implementation repository remains pending.
-
-The recovery status of network infrastructure definitions represents version-controlled recovery coverage rather than the existence of the provisioned network resources.
+Version-controlled network definitions provide a reproducible infrastructure configuration and support infrastructure recovery.
 
 Remote state object versioning is operational and provides recovery options for accidental state overwrites and deletions.
 
