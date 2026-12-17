@@ -2,13 +2,17 @@
 
 ## 1. Overview
 
-This document maintains the infrastructure and service inventory of SangkuriangLabs.
+This document maintains the public infrastructure and service inventory of SangkuriangLabs.
 
-It records planned and actual resources, resource allocations, service placement, and management responsibilities.
+It records planned and actual resources, resource allocations, service placement, implementation status, and management responsibilities.
 
 Architectural principles, design decisions, and constraints are documented in [Architecture](architecture.md).
 
 The inventory reflects the current known state of the platform. Planned resources must not be interpreted as provisioned or operational resources.
+
+The infrastructure provisioning foundation has been established and technically validated. Workload infrastructure and application services have not yet been provisioned.
+
+This inventory provides a public-safe overview of the platform. Detailed operational configuration and sensitive resource information remain within their respective implementation and protected configuration boundaries.
 
 ## 2. Inventory Status
 
@@ -22,6 +26,8 @@ The inventory reflects the current known state of the platform. Planned resource
 
 Unknown or unassigned values are represented as `TBD`.
 
+Sensitive operational information is intentionally excluded from this public inventory. Its omission does not imply that the information is unknown or that the corresponding resource does not exist.
+
 Resource existence and operational status must be verified before updating the inventory.
 
 ## 3. Platform Overview
@@ -30,44 +36,103 @@ Resource existence and operational status must be verified before updating the i
 |---|---|
 | Project | SangkuriangLabs |
 | Environment | Personal production homelab |
-| Infrastructure state | Greenfield |
+| Infrastructure state | Provisioning foundation established; workload infrastructure pending |
 | Cloud provider | Oracle Cloud Infrastructure |
 | Account type | Pay As You Go |
 | Home region | Batam, Indonesia |
 | CPU architecture | ARM64 |
-| Operating system | Ubuntu Server 24.04 LTS |
+| Target operating system | Ubuntu Server 24.04 LTS |
 | Primary domain | `sangkurianglabs.com` |
 | GitHub organization | `SangkuriangLabs` |
+| Repository visibility | Public documentation, private implementation |
 | Monthly infrastructure cost target | Zero recurring cost |
+
+The provisioning foundation is operational.
+
+Network, compute, workload storage, host configuration, and application deployment remain pending.
 
 ## 4. External Resources
 
 The following resources have been established or identified outside the compute infrastructure.
 
-| Resource | Provider | Identifier | Status |
+| Resource | Provider | Description | Status |
 |---|---|---|---|
 | GitHub organization | GitHub | `SangkuriangLabs` | Operational |
 | Primary domain | Cloudflare | `sangkurianglabs.com` | Provisioned |
-| Cloud account | OCI | Pay As You Go | Provisioned |
-| Private connectivity | Tailscale | TBD | Planned |
-| Backup storage | TBD | S3-compatible endpoint | Deferred |
+| Cloud account | OCI | Pay As You Go | Operational |
+| Private connectivity | Tailscale | Private administrative and application access | Planned |
+| Backup storage | TBD | S3-compatible backup destination | Deferred |
 
 The primary domain is registered. Application DNS records and public ingress are not yet configured.
 
-Cloud resource availability, service limits, and free-tier eligibility remain subject to verification.
+Initial OCI account readiness, service limits, and resource discovery have been verified.
+
+Actual resource availability, free-tier eligibility, and billing implications must be reviewed before provisioning.
+
+### 4.1. OCI Bootstrap Resources
+
+The following resources establish the foundation required for infrastructure provisioning.
+
+| Resource | Quantity | Purpose | Status |
+|---|---:|---|---|
+| Dedicated infrastructure compartment | 1 | Workload resource isolation | Operational |
+| Provisioning identity | 1 | Non-interactive Terraform authentication | Operational |
+| Provisioning group | 1 | Scoped permission assignment | Operational |
+| Infrastructure provisioning policy | 1 | Workload resource management | Operational |
+| Remote state access policy | 1 | Restricted state backend access | Operational |
+| API signing key | 1 | Authenticated OCI API access | Operational |
+| Remote state bucket | 1 | Protected Terraform state storage | Operational |
+| Billing budget | 1 | Infrastructure cost notifications | Operational |
+
+The provisioning identity uses scoped permissions rather than tenancy-wide administrative access.
+
+Authentication, resource discovery, and authorization boundaries have been validated.
+
+Bootstrap resources are administered independently of the workload Terraform state.
+
+Resource identifiers, identity names, policy statements, credential locations, and other sensitive implementation details are excluded from this public inventory.
 
 ## 5. Repository Inventory
 
-All repositories are private and use English for engineering artifacts.
+SangkuriangLabs maintains a public documentation repository and private implementation repositories.
 
-| Repository | Responsibility | Default Branch | Status |
-|---|---|---|---|
-| [`infrastructure`](https://github.com/SangkuriangLabs/infrastructure) | Terraform infrastructure provisioning | `main` | Provisioned |
-| [`playbooks`](https://github.com/SangkuriangLabs/playbooks) | Ansible host configuration | `main` | Provisioned |
-| [`operations`](https://github.com/SangkuriangLabs/operations) | Docker Compose workload definitions | `main` | Provisioned |
-| [`hub`](https://github.com/SangkuriangLabs/hub) | Project documentation and inventory | `main` | Operational |
+All repositories use English for engineering artifacts.
 
-Repository existence does not imply that infrastructure automation or workload definitions have been implemented.
+| Repository | Responsibility | Default Branch | Visibility | Status |
+|---|---|---|---|---|
+| [`infrastructure`](https://github.com/SangkuriangLabs/infrastructure) | Terraform infrastructure provisioning | `main` | Private | Operational |
+| [`playbooks`](https://github.com/SangkuriangLabs/playbooks) | Ansible host configuration | `main` | Private | Provisioned |
+| [`operations`](https://github.com/SangkuriangLabs/operations) | Docker Compose workload definitions | `main` | Private | Provisioned |
+| [`hub`](https://github.com/SangkuriangLabs/hub) | Project documentation and public infrastructure inventory | `main` | Public | Operational |
+
+The infrastructure repository contains the validated Terraform provisioning foundation.
+
+Workload resource definitions and provisioning have not yet been implemented.
+
+Repository existence does not imply that host automation or workload definitions have been implemented.
+
+### 5.1. Infrastructure Provisioning Toolchain
+
+| Component | Implementation | Status |
+|---|---|---|
+| Execution environment | Local macOS ARM64 workstation | Operational |
+| Version manager | mise | Operational |
+| Infrastructure as Code | Terraform | Operational |
+| Cloud provider integration | Oracle OCI Terraform Provider | Operational |
+| Cloud API client | OCI CLI | Operational |
+| Version control | Git | Operational |
+
+The provisioning toolchain has been validated for local execution, cloud authentication, dependency reproducibility, and remote state access.
+
+Terraform and provider versions are explicitly pinned in the infrastructure repository.
+
+Exact dependency versions, installation procedures, and operational commands are maintained in their respective implementation configuration rather than duplicated in this inventory.
+
+The provisioning foundation uses a single root module, a single production environment, and the default Terraform workspace.
+
+Provider authentication, dependency reproducibility, configuration validation, and the initial empty execution plan have been successfully verified.
+
+No workload cloud resources are currently managed by Terraform.
 
 ## 6. Compute Inventory
 
@@ -82,13 +147,17 @@ Repository existence does not imply that infrastructure automation or workload d
 
 All planned instances use ARM64 architecture and Ubuntu Server 24.04 LTS.
 
-The intended compute shape and operating system image must be validated before provisioning.
+The intended compute shape and operating system image have been identified during initial readiness validation.
+
+Actual compute capacity, image selection, resource eligibility, and billing implications must be verified before provisioning.
 
 ### 6.2. Actual Compute Resources
 
 No compute instances have been provisioned.
 
-Instance identifiers, assigned IP addresses, availability domains, and actual resource allocations will be recorded after provisioning.
+Actual resource allocations and operational status will be recorded after provisioning and verification.
+
+Instance identifiers, assigned private addresses, and detailed operational configuration will remain within their appropriate implementation boundaries.
 
 ## 7. Storage Inventory
 
@@ -120,7 +189,42 @@ Application-specific volume mappings will be defined in the operations repositor
 
 No boot volumes or dedicated block volumes have been provisioned.
 
-Actual volume identifiers, attachment details, filesystem UUIDs, and mount verification will be recorded after provisioning.
+Actual storage capacity, attachment status, filesystem configuration, and mount verification will be recorded after provisioning.
+
+Detailed volume identifiers, filesystem UUIDs, and attachment configuration will remain within their respective implementation boundaries.
+
+### 7.4. Terraform Remote State
+
+| Attribute | Value |
+|---|---|
+| Backend | Native OCI Object Storage |
+| Region | Batam, Indonesia |
+| Storage tier | Standard |
+| Visibility | Private |
+| Encryption | Oracle-managed |
+| Object versioning | Enabled |
+| State locking | Verified |
+| Workspace | Default |
+| Backend status | Operational |
+| Independent state backup | Deferred |
+
+The remote state backend has been provisioned and validated independently of the workload infrastructure.
+
+Backend initialization, object access, remote state persistence, concurrent locking, and lock release have been successfully tested.
+
+The production Terraform configuration is initialized against the remote backend.
+
+Remote state persistence was verified using a temporary bootstrap configuration. The production state object may not exist until the first workload apply.
+
+No workload resources have been applied.
+
+The state bucket is not part of the planned 200 GB workload block storage allocation.
+
+Remote state storage consumption and historical object versions must be monitored independently.
+
+Object versioning provides a state recovery mechanism but does not replace an independent encrypted backup.
+
+Bucket identifiers, object storage namespaces, state object keys, and access configuration are excluded from this public inventory.
 
 ## 8. Network Inventory
 
@@ -138,15 +242,21 @@ Actual volume identifiers, attachment details, filesystem UUIDs, and mount verif
 
 Network resource names, CIDR ranges, public IP requirements, and security rules will be finalized during infrastructure implementation.
 
-### 8.2. Host Address Inventory
+Detailed network configuration will be maintained in the appropriate implementation repositories.
 
-| Hostname | OCI Private IP | Public IP | Tailscale IP | Tailscale DNS |
-|---|---|---|---|---|
-| `ciremai` | TBD | TBD | TBD | TBD |
-| `malabar` | TBD | TBD | TBD | TBD |
-| `puntang` | TBD | TBD | TBD | TBD |
+### 8.2. Host Connectivity Inventory
 
-No host addresses have been assigned.
+| Hostname | OCI Private Connectivity | Public Ingress Role | Tailscale Connectivity |
+|---|---|---|---|
+| `ciremai` | Planned | Planned | Planned |
+| `malabar` | Planned | Not intended | Planned |
+| `puntang` | Planned | Not intended | Planned |
+
+No workload host addresses have been assigned.
+
+Public IP requirements for outbound connectivity remain subject to network design and implementation decisions.
+
+Assigned infrastructure addresses, private hostnames, and management endpoints are excluded from this public inventory.
 
 ### 8.3. Access Inventory
 
@@ -166,7 +276,9 @@ Management interfaces and internal service endpoints must remain private.
 
 ### 8.4. Actual Network Resources
 
-No OCI network resources or host-level private connectivity have been provisioned for the platform.
+No workload OCI network resources or host-level private connectivity have been provisioned for the platform.
+
+Network resource allocations and connectivity status will be recorded after provisioning and verification.
 
 ## 9. Host Software Inventory
 
@@ -185,6 +297,8 @@ The following software establishes the common host baseline.
 | systemd-journald | All nodes | Ansible | Planned |
 
 Software versions and installation details will be maintained in the appropriate implementation repositories.
+
+No workload hosts have been configured.
 
 ## 10. Container Workload Inventory
 
@@ -262,7 +376,9 @@ Specific technologies and deployment requirements will be determined when needed
 
 No application endpoints have been established.
 
-Public DNS records, private hostnames, reverse proxy routes, and service endpoints will be recorded after their respective services are configured.
+Approved public application endpoints may be documented after their respective services are configured.
+
+Private DNS records, internal hostnames, management endpoints, and detailed reverse proxy configuration will remain within their appropriate implementation boundaries.
 
 Private management interfaces must not be exposed through public ingress.
 
@@ -275,7 +391,6 @@ Private management interfaces must not be exposed through public ingress.
 | Preferred application backup manager | Arcane |
 | Intended backup destination | S3-compatible object storage |
 | Backup provider | TBD |
-| Backup repository | TBD |
 | Backup capacity | TBD |
 | Backup schedule | TBD |
 | Retention policy | TBD |
@@ -287,12 +402,16 @@ Private management interfaces must not be exposed through public ingress.
 
 Recovery objectives are design targets and have not yet been demonstrated.
 
+Detailed backup repository locations, access configuration, and recovery credentials are excluded from this public inventory.
+
 ### 12.2. Backup Coverage
 
 | Asset | Intended Recovery Mechanism | Status |
 |---|---|---|
-| Infrastructure definitions | Git and Terraform | Planned |
-| Terraform state | Protected independent backup | Deferred |
+| Infrastructure provisioning foundation | Git and Terraform | Operational |
+| Workload infrastructure definitions | Git and Terraform | Planned |
+| Terraform state versioning | Native Object Storage versioning | Operational |
+| Independent Terraform state backup | Protected encrypted backup | Deferred |
 | Host configuration | Git and Ansible | Planned |
 | Workload definitions | Git and Docker Compose | Planned |
 | Eligible Docker volumes | Arcane native backup | Deferred |
@@ -301,9 +420,31 @@ Recovery objectives are design targets and have not yet been demonstrated.
 | Runtime secrets | Encrypted independent backup | Deferred |
 | Recovery credentials | Independent secure storage | Deferred |
 
-No operational backup destination, scheduled backup jobs, or verified restore procedures have been established.
+The Terraform provisioning foundation is maintained in version control.
+
+Remote state object versioning is operational and provides recovery options for accidental state overwrites and deletions.
+
+No independent Terraform state backup has been established.
+
+No operational application backup destination, scheduled backup jobs, or end-to-end restore procedures have been established.
 
 ## 13. Resource Allocation Summary
+
+### 13.1. Bootstrap Resource Allocation
+
+| Resource | Planned Allocation | Actual Allocation |
+|---|---:|---:|
+| Dedicated infrastructure compartments | 1 | 1 |
+| Dedicated provisioning identities | 1 | 1 |
+| Provisioning groups | 1 | 1 |
+| Custom IAM policies | 2 | 2 |
+| Provisioning API signing keys | 1 | 1 |
+| Remote state buckets | 1 | 1 |
+| Billing budgets | 1 | 1 |
+
+Bootstrap resources are operational and managed independently of the workload Terraform state.
+
+### 13.2. Workload Resource Allocation
 
 | Resource | Planned Allocation | Actual Allocation |
 |---|---:|---:|
@@ -318,26 +459,53 @@ No operational backup destination, scheduled backup jobs, or verified restore pr
 | Container service instances | 10 | 0 |
 | Operational backup destinations | 1 | 0 |
 
-The planned allocation represents the intended architecture, not verified cloud capacity or free-tier entitlement.
+The planned allocation represents the intended architecture, not guaranteed cloud capacity or free-tier entitlement.
 
 Actual allocation will be updated following successful provisioning and verification.
 
-Actual recurring infrastructure costs have not yet been verified.
+Remote state Object Storage consumption is separate from workload block storage allocation.
+
+### 13.3. Cost Management Status
+
+| Attribute | Value |
+|---|---|
+| Monthly infrastructure cost target | Zero recurring cost |
+| OCI account type | Pay As You Go |
+| Billing budget | Operational |
+| Initial billing review | Completed |
+| Unexpected charges at latest review | None reported |
+| Workload resource consumption | Not yet provisioned |
+| Remote state consumption | Subject to ongoing monitoring |
+
+No unexpected charges were identified during the latest reported foundation validation.
+
+Future infrastructure costs remain subject to actual resource consumption, service eligibility, and applicable pricing.
+
+Budget notifications do not impose a guaranteed spending limit.
+
+Cost and resource eligibility must be reviewed before provisioning and throughout the infrastructure lifecycle.
 
 ## 14. Management Responsibilities
 
 | Resource Category | Source of Truth |
 |---|---|
-| Cloud infrastructure | `infrastructure` |
+| Cloud bootstrap resources | OCI administrative configuration |
+| Cloud workload infrastructure | `infrastructure` |
+| Terraform provisioning configuration | `infrastructure` |
+| Terraform-managed resource state | Private OCI Object Storage backend |
 | Cloud networking and public DNS | `infrastructure` |
 | Host software and configuration | `playbooks` |
 | Host security and filesystem configuration | `playbooks` |
 | Containerized workloads | `operations` |
-| Architecture and infrastructure inventory | `hub` |
+| Architecture and public infrastructure inventory | `hub` |
+
+Bootstrap resources are administered independently of workload provisioning.
+
+Terraform manages workload infrastructure without owning the resources required for its own authentication and remote state access.
 
 Arcane provides operational management for containerized workloads.
 
-This inventory serves as a human-readable operational reference and does not replace Terraform state, Ansible inventory, Docker Compose definitions, or Arcane runtime state.
+This inventory serves as a human-readable public reference and does not replace Terraform state, Ansible inventory, Docker Compose definitions, OCI administrative configuration, or Arcane runtime state.
 
 ## 15. Inventory Maintenance
 
@@ -345,17 +513,28 @@ The inventory must be updated when infrastructure resources or operational respo
 
 Updates are required when:
 
-- Infrastructure resources are provisioned, replaced, or retired.
+- Infrastructure or bootstrap resources are provisioned, replaced, or retired.
 - Host specifications or storage allocations change.
-- Network addresses or service endpoints are assigned or modified.
+- Network connectivity or approved public service availability changes.
 - Services are deployed, relocated, or removed.
 - Backup destinations or recovery mechanisms change.
 - Architectural decisions affect resource ownership or placement.
+- Repository visibility or documentation boundaries change.
 
 Actual resource information should be obtained from authoritative infrastructure and runtime sources.
 
 Detailed implementation configuration should remain in its owning repository rather than being duplicated in this document.
 
-Credentials, private keys, authentication tokens, backup passwords, and other secrets must not be recorded in the inventory.
+The public inventory must exclude:
+
+- Credentials, private keys, authentication tokens, and backup passwords.
+- Cloud tenancy identifiers and resource identifiers.
+- Provisioning identity names and sensitive access configuration.
+- Object storage namespaces, bucket identifiers, and state object locations.
+- Assigned private network addresses and private management endpoints.
+- Terraform state, saved execution plans, and protected local configuration.
+- Sensitive backup repository locations and recovery credentials.
+
+Public documentation changes must be reviewed for unintended information exposure before publication.
 
 The inventory should remain concise, accurate, and aligned with the architecture.

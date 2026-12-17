@@ -12,7 +12,11 @@ Infrastructure is provisioned through Terraform, configured through Ansible, and
 
 This document describes the target architecture, design principles, architectural decisions, and operational constraints.
 
-The architecture represents the desired state. Infrastructure and services have not yet been provisioned.
+The infrastructure provisioning foundation has been established and technically validated, including cloud authentication, scoped provisioning permissions, remote Terraform state, and repository configuration.
+
+Workload network, compute, block storage, host configuration, and application services have not yet been provisioned.
+
+The architecture represents the desired state. Current resource availability and implementation status are maintained in the [Infrastructure Inventory](inventory.md).
 
 ## 2. Design Principles
 
@@ -70,7 +74,7 @@ Shared services and application dependencies should be introduced when justified
 |---|---|
 | Operator | Single operator |
 | Environment | Personal production homelab |
-| Infrastructure status | Greenfield |
+| Infrastructure status | Provisioning foundation established; workload infrastructure pending |
 | Cloud provider | Oracle Cloud Infrastructure |
 | Account type | Pay As You Go |
 | Region | Batam, Indonesia |
@@ -79,7 +83,7 @@ Shared services and application dependencies should be introduced when justified
 | Memory capacity | 24 GB |
 | Block storage capacity | 200 GB |
 | Monthly infrastructure cost target | Zero recurring cost |
-| Repository visibility | Private |
+| Repository visibility | Public documentation, private implementation |
 | Engineering language | English |
 
 The infrastructure is designed around the intended allocation of eligible OCI free resources.
@@ -92,28 +96,41 @@ The zero-cost target is a design constraint, not a guarantee of zero billing.
 
 SangkuriangLabs maintains four repositories with distinct responsibilities.
 
-| Repository | Responsibility |
-|---|---|
-| `infrastructure` | Cloud resource provisioning and infrastructure lifecycle management using Terraform |
-| `playbooks` | Operating system configuration, host provisioning, and security hardening using Ansible |
-| `operations` | Containerized workload definitions and operational configuration using Docker Compose and Arcane |
-| `hub` | Project identity, architecture, inventory, engineering guidelines, and documentation |
+| Repository | Responsibility | Visibility |
+|---|---|---|
+| `infrastructure` | Cloud resource provisioning and infrastructure lifecycle management using Terraform | Private |
+| `playbooks` | Operating system configuration, host provisioning, and security hardening using Ansible | Private |
+| `operations` | Containerized workload definitions and operational configuration using Docker Compose and Arcane | Private |
+| `hub` | Project identity, architecture, inventory, engineering guidelines, and documentation | Public |
 
 ### 4.1. Ownership Boundaries
 
 Each managed resource or configuration must have a clearly defined source of truth.
 
-- Terraform manages cloud infrastructure resources.
+- Terraform manages workload cloud infrastructure resources.
+- Cloud bootstrap resources are administered independently of the workload Terraform state.
 - Ansible manages operating system and host-level configuration.
 - Docker Compose defines containerized workloads.
 - Arcane manages workload deployment and operational lifecycle.
-- The hub documents architectural intent and infrastructure inventory.
+- The hub documents architectural intent, engineering guidelines, and public-safe infrastructure inventory.
 
 Repositories should remain loosely coupled.
 
 Cross-repository dependencies should be explicit and limited to necessary configuration, resource identifiers, and operational interfaces.
 
 Runtime changes must not silently diverge from version-controlled desired state.
+
+### 4.2. Repository Visibility
+
+The hub serves as the public documentation and project identity repository.
+
+Implementation repositories remain private to limit unnecessary exposure of operational configuration and infrastructure implementation details.
+
+Public documentation should communicate architectural intent, technology choices, engineering principles, and non-sensitive resource information.
+
+Sensitive operational details must remain within their appropriate implementation or protected configuration boundaries.
+
+Repository visibility does not replace authentication, authorization, or secrets management.
 
 ## 5. Architecture Overview
 
@@ -347,7 +364,11 @@ The SSH baseline includes:
 - Non-root administrative users with sudo privileges.
 - No permanent public SSH exposure.
 
-External control-plane accounts must use multi-factor authentication.
+Interactive external control-plane accounts must use multi-factor authentication.
+
+Infrastructure automation uses a dedicated non-interactive provisioning identity with scoped permissions.
+
+Provisioning credentials must not grant unnecessary administrative access to the cloud tenancy.
 
 Dedicated identity management infrastructure is not required for the initial platform.
 
@@ -370,15 +391,15 @@ Published container ports must not unintentionally bypass the intended access po
 
 ### 9.4. Secrets Management
 
-Sensitive information must not be committed to Git in plaintext.
+Secrets must not be committed to Git.
 
 | Secret Category | Management Approach |
 |---|---|
-| Infrastructure credentials | Protected local credentials, environment variables, or CI secrets |
+| Infrastructure credentials | Protected local API signing credentials outside version control |
 | Provisioning secrets | Ansible Vault |
 | Runtime secrets | Protected environment files or mounted secret files outside Git |
 | Operator credentials | Secure key storage and password management |
-| Terraform state | Protected state storage and recovery mechanism |
+| Terraform state | Private remote state storage and independent recovery mechanism |
 | Backup recovery credentials | Independent secure storage |
 
 A private repository is not a secrets manager.
@@ -398,6 +419,23 @@ Published ports must be limited to required endpoints.
 Automatic container image updates are disabled by default.
 
 Arcane management interfaces must remain private due to their elevated access to managed Docker environments.
+
+### 9.6. Public Documentation Security
+
+Public documentation must not disclose sensitive operational information.
+
+The public documentation boundary excludes:
+
+- Authentication credentials, private keys, and access tokens.
+- Cloud tenancy and resource identifiers.
+- Object storage namespaces and operational state locations.
+- Assigned private network addresses and private management endpoints.
+- Terraform state, execution plans, and protected local configuration.
+- Backup access information and recovery credentials.
+
+Architectural descriptions, logical topology, technology choices, and aggregate resource allocations may be documented publicly when they do not disclose sensitive operational details.
+
+Public documentation changes must be reviewed for unintended information exposure before publication.
 
 ## 10. Workload Architecture
 
@@ -547,7 +585,7 @@ Additional backup tooling should only be introduced when native capabilities can
 | Container definitions | Version-controlled Docker Compose |
 | Eligible application volumes | Arcane backup and restore |
 | Database contents | Application-consistent backup mechanisms |
-| Terraform state | Protected independent backup |
+| Terraform state | Remote state versioning and protected independent backup |
 | Runtime secrets | Secure encrypted backup |
 | Arcane state | Supported Arcane recovery mechanisms |
 | Recovery credentials | Independent secure storage |
@@ -570,13 +608,25 @@ Arcane backup coverage for bind mounts, custom Docker volumes, remote environmen
 
 An independent recovery path must exist for Arcane itself.
 
+### 12.5. Terraform State Recovery
+
+Terraform is configured to store its state in a private, versioned remote backend.
+
+Object versioning provides a recovery mechanism for accidental state overwrites and deletions.
+
+Remote state versioning does not replace an independent backup and does not protect against every form of backend or tenancy loss.
+
+Terraform state must have an encrypted recovery copy stored independently of the primary backend before it is relied upon for critical infrastructure recovery.
+
+The independent backup destination, backup procedure, retention policy, and restore validation remain deferred.
+
 ## 13. Operational Model
 
 The platform follows a declarative operational model.
 
 ### 13.1. Provisioning
 
-Terraform provisions cloud resources and manages their lifecycle.
+Terraform provisions workload cloud resources and manages their lifecycle.
 
 Ansible configures operating systems, networking clients, container runtimes, storage mounts, and host security.
 
@@ -614,7 +664,63 @@ Cloud resource consumption and billing must be monitored.
 
 Resources with uncertain eligibility or potential recurring charges must be reviewed before creation.
 
+An OCI Budget provides billing notifications for the infrastructure.
+
 Budget notifications are informational safeguards and must not be treated as guaranteed spending limits.
+
+Remote state storage consumption, historical object versions, and associated API usage must also be monitored.
+
+### 13.5. Infrastructure Provisioning
+
+Infrastructure provisioning uses Terraform from the operator's local workstation.
+
+The provisioning architecture uses a single root module, a single production environment, and the default Terraform workspace.
+
+| Component | Implementation |
+|---|---|
+| Infrastructure as Code | Terraform |
+| Execution environment | Local macOS ARM64 workstation |
+| Toolchain version management | mise |
+| Cloud authentication | Dedicated OCI provisioning identity |
+| Authentication mechanism | OCI API signing key |
+| Compartment strategy | Single dedicated infrastructure compartment |
+| State backend | Native OCI Object Storage backend |
+| State visibility | Private |
+| State encryption | Oracle-managed encryption |
+| State versioning | Enabled |
+| State locking | Native backend locking |
+| Deployment approval | Manual execution plan review |
+
+Terraform and provider versions are explicitly pinned.
+
+Provider selections and checksums are recorded in the version-controlled Terraform dependency lock file.
+
+Detailed version requirements and operational commands are maintained in the infrastructure repository.
+
+Authentication credentials, tenancy-specific local configuration, Terraform state, and saved execution plans must remain outside version control.
+
+The remote state backend operates independently of the workload infrastructure.
+
+Additional modules, environments, external orchestration services, and automated provisioning pipelines should only be introduced when justified by actual operational requirements.
+
+### 13.6. Bootstrap Resource Management
+
+Cloud bootstrap resources establish the foundation required for Terraform execution.
+
+These resources include:
+
+- The dedicated infrastructure compartment.
+- The provisioning identity and group.
+- Scoped infrastructure and remote state access policies.
+- API signing credentials.
+- The private remote state bucket.
+- Billing budget configuration.
+
+Bootstrap resources are administered independently of the workload Terraform state.
+
+Workload infrastructure destruction must not unintentionally remove the provisioning identity, remote state backend, or other bootstrap dependencies.
+
+Administrative permissions required to manage bootstrap resources remain separate from routine workload provisioning permissions.
 
 ## 14. Architectural Trade-offs
 
@@ -630,6 +736,10 @@ Budget notifications are informational safeguards and must not be treated as gua
 | Centralized observability | Unified operational visibility | Puntang dependency |
 | Docker Compose | Simple container orchestration | No automatic cross-node scheduling |
 | Arcane-first management | Reduced tooling overhead | Platform capability dependency |
+| Local Terraform execution | Simple provisioning workflow | Operator workstation dependency |
+| Native remote state backend | Centralized state and locking without additional services | OCI Object Storage dependency |
+| Independent bootstrap management | Workload lifecycle isolation | Separate administrative maintenance |
+| Public documentation and private implementation | Architectural transparency with controlled operational exposure | Additional publication review |
 | Recovery over redundancy | Lower resource consumption | Recovery-related downtime |
 | Zero-cost target | Minimal recurring expenses | Limited capacity and flexibility |
 
@@ -643,7 +753,7 @@ The following decisions establish the architectural baseline.
 
 | ID | Decision | Status |
 |---|---|---|
-| 001 | Private repository visibility | Accepted |
+| 001 | Public documentation and private implementation repositories | Accepted |
 | 002 | English engineering artifacts | Accepted |
 | 003 | Three-node, single-region ARM64 compute topology | Accepted |
 | 004 | Hybrid networking architecture | Accepted |
@@ -651,10 +761,15 @@ The following decisions establish the architectural baseline.
 | 006 | Uniform operating system and security baseline | Accepted |
 | 007 | Platform-first workload architecture | Defined |
 | 008 | Arcane-first application backup strategy | Defined |
+| 009 | Local Terraform execution with native OCI remote state and independent bootstrap management | Accepted |
 
 Accepted decisions represent explicitly approved architectural choices.
 
 Defined decisions represent established design directions whose implementation details may require further validation.
+
+Decision 001 was revised from an entirely private repository model to a public hub with private implementation repositories.
+
+Decision 009 establishes the infrastructure provisioning architecture described in Section 13, including local execution, a dedicated provisioning identity, native remote state, and independent bootstrap management.
 
 Changes to these decisions should be documented with their rationale and operational implications.
 
@@ -664,11 +779,11 @@ The following details are intentionally deferred until their respective implemen
 
 | Area | Deferred Details |
 |---|---|
-| OCI resources | Service limits, resource eligibility, image availability, and compute capacity |
-| Terraform | State backend, authentication, provider versions, and resource naming |
+| OCI resources | Final resource eligibility, image selection, and compute capacity at provisioning time |
+| Terraform | Workload resource naming, resource definitions, and future automation requirements |
 | Networking | CIDR ranges, IP allocation, routing, NSG rules, and public IP strategy |
 | DNS | Service records, private namespaces, and internal TLS |
-| Bootstrap | Initial SSH access and private connectivity establishment |
+| Bootstrap | Initial host SSH access and private connectivity establishment |
 | Host configuration | Administrative usernames, package versions, and detailed hardening rules |
 | Arcane | Deployment versions, bootstrap, agent connectivity, and Git integration |
 | Storage | Workload-specific volume configuration and dedicated volume backup integration |
@@ -676,7 +791,8 @@ The following details are intentionally deferred until their respective implemen
 | Personal applications | Application selection and deployment priorities |
 | Observability | Collection configuration, retention, resource limits, and notification channels |
 | Backup | S3-compatible provider, retention, capacity, schedules, and restore procedures |
-| Cost controls | Billing alerts and resource consumption verification |
+| Terraform state recovery | Independent encrypted backup destination, retention, and restore validation |
+| Cost controls | Ongoing billing review, resource consumption verification, and remote state storage usage |
 
 Deferred details must be resolved before implementing the capabilities that depend on them.
 
